@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NEXUS</title></head>
+<body><p id="status">Ladowanie NEXUS...</p>
+<script>
+(async function () {
+  const files = ["nexus-00-75fe1581f0.bin","nexus-01-02cb4b014f.bin","nexus-02-baccd5150c.bin","nexus-03-722a68079d.bin","nexus-04-6b3857f442.bin","nexus-05-ddc3b86634.bin"];
+  try {
+    const parts = await Promise.all(files.map(async name => {
+      const response = await fetch(name);
+      if (!response.ok) throw new Error(name + ": " + response.status);
+      return response.arrayBuffer();
+    }));
+    const stream = new Blob(parts).stream().pipeThrough(new DecompressionStream("gzip"));
+    const html = await new Response(stream).text();
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (error) {
+    document.getElementById("status").textContent = "Nie udalo sie zaladowac NEXUS: " + error.message;
+  }
+})();
+</script></body></html>
